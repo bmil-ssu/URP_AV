@@ -10,3 +10,6 @@ URP - Autonomous Driving
    * 온라인 강화학습 (PPO, DDPG)
 - 성능 개선: 하이퍼파라미터 튜닝을 통해 충돌률 5% 미만 달성 및 주행 보상(Reward) 극대화
 - 평가 및 검증: 충돌률, 누적 보상 등 정량 지표 기반 모델 평가 및 주행 데이터 수집·분석
+
+
+K-City 링크: https://jaekimsung.github.io/JA_IN_JAE_project/
