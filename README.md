@@ -598,12 +598,11 @@ GRPO_GROUP = 8               # 그룹 크기: 같은 교통 상황에서 동시�
 ```python
 IQL_ACTOR_LR = 3e-4          # (IQL) actor 학습률
 IQL_CRITIC_LR = 3e-4         # (IQL) critic 학습률
-IQL_EXPECTILE = 0.7          # (IQL) expectile τ ∈ (0.5, 1). 클수록 데이터 속 좋은 행동을 낙관적으로 평가
+IQL_CRITIC_ARCHITECTURE      # (IQL) transformer로 아키텍쳐 변경
 DDPGBC_ALPHA = 2.5           # (DDPG+BC) α. 클수록 Q(보상) 쪽, 작을수록 BC(전문가 흉내) 쪽
 ```
 
 - 오프라인 강화학습은 데이터셋에 기록된 Reward를 사용함. Reward 계수를 바꾸면 데이터셋 수정 필요함
-- IQL critic의 Transformer 버전(블록 수 조절)은 추가 예정
 
 > **주의:** Reward가 높아졌다고 주행이 좋아졌다고 판단하지 않음.
 > 충돌률, 완주율, 시간초과율과 SUMO GUI의 실제 주행을 함께 확인함.
