@@ -68,12 +68,13 @@ Unified Reward에서 설계한 도로에 필요한 항목만 사용 (나머지 �
 - 알고리즘 스터디는 정기 미팅과 별도로 학생끼리 진행함. 1인당 논문 8분 발표와 2분 질의응답, 미팅당 1시간 정도
 - 스터디 날짜와 주제는 미리 정해서 공지할 예정. 주제 순서는 유지하고 발표자만 바꾸는 것은 가능
 
-| 주제 | 인원 | 알고리즘 | 담당 |
-|---|---|---|---|
-| 모방학습 | 2명 | BC, DAgger | 팀1 절반 |
-| 생성형 정책 | 2명 | Flow matching | 팀1 절반 |
-| 온라인 강화학습 | 3명 | DDPG, PPO, GRPO | 팀2 |
-| 오프라인 강화학습 | 2명 | IQL, DDPG+BC | 팀3 |
+<table>
+  <tr><th>주차</th><th>주제</th><th>인원</th><th>알고리즘</th><th>담당</th></tr>
+  <tr><td rowspan="2">2주차</td><td>모방학습</td><td>2명</td><td>BC, DAgger</td><td>팀1 절반</td></tr>
+  <tr><td>생성형 정책</td><td>2명</td><td>Flow matching</td><td>팀1 절반</td></tr>
+  <tr><td>3주차</td><td>온라인 강화학습</td><td>3명</td><td>DDPG, PPO, GRPO</td><td>팀2</td></tr>
+  <tr><td>4주차</td><td>오프라인 강화학습</td><td>2명</td><td>IQL, DDPG+BC</td><td>팀3</td></tr>
+</table>
 
 ---
 
@@ -598,11 +599,12 @@ GRPO_GROUP = 8               # 그룹 크기: 같은 교통 상황에서 동시�
 ```python
 IQL_ACTOR_LR = 3e-4          # (IQL) actor 학습률
 IQL_CRITIC_LR = 3e-4         # (IQL) critic 학습률
-IQL_CRITIC_ARCHITECTURE      # (IQL) transformer로 아키텍쳐 변경
+IQL_EXPECTILE = 0.7          # (IQL) expectile τ ∈ (0.5, 1). 클수록 데이터 속 좋은 행동을 낙관적으로 평가
 DDPGBC_ALPHA = 2.5           # (DDPG+BC) α. 클수록 Q(보상) 쪽, 작을수록 BC(전문가 흉내) 쪽
 ```
 
 - 오프라인 강화학습은 데이터셋에 기록된 Reward를 사용함. Reward 계수를 바꾸면 데이터셋 수정 필요함
+- IQL critic의 Transformer 버전(블록 수 조절)은 추가 예정
 
 > **주의:** Reward가 높아졌다고 주행이 좋아졌다고 판단하지 않음.
 > 충돌률, 완주율, 시간초과율과 SUMO GUI의 실제 주행을 함께 확인함.
