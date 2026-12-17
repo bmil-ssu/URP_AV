@@ -1,0 +1,12 @@
+eclipse-sumo==1.28.0
+libsumo==1.28.0
+traci==1.28.0
+sumolib==1.28.0
+torch>=2.2
+numpy>=1.26
+gymnasium>=1.0
+tensorboard
+wandb
+imageio
+imageio-ffmpeg
+pillow

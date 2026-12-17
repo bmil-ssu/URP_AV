@@ -1,0 +1,22 @@
+<viewsettings>
+    <!-- sumo-gui 보기 설정: 잔디 바탕 · 진회색 아스팔트 · 흰 차선 · 차 모양 · 건물/나무(decor.add.xml) -->
+    <scheme name="kcity">
+        <background backgroundColor="96,146,78" showGrid="0"/>
+        <!-- 차선 색: '허용 속도별' 색칠에 모든 속도 같은 색을 줘서 진회색 아스팔트로 (uniform 은 이 지도에서 보라색으로 나옴) -->
+        <edges laneEdgeMode="3" laneShowBorders="1" showLinkDecals="1" showRails="1" hideConnectors="1">
+            <colorScheme name="by allowed speed (lanewise)" interpolated="1">
+                <entry color="66,66,70" threshold="0"/>
+                <entry color="66,66,70" threshold="50"/>
+            </colorScheme>
+        </edges>
+        <junctions junctionMode="0" drawShape="1">
+            <colorScheme name="uniform">
+                <entry color="66,66,70"/>
+            </colorScheme>
+        </junctions>
+        <vehicles vehicleQuality="2" vehicleMode="0" showBlinker="1"
+                  vehicle_minSize="1" vehicle_exaggeration="1"/>
+        <pois poiDetail="16" poi_minSize="0" poi_exaggeration="1"/>
+        <polys poly_minSize="0" poly_exaggeration="1"/>
+    </scheme>
+</viewsettings>
