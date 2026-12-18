@@ -90,12 +90,7 @@ class DAgger:
         return np.asarray(obs_buf), np.asarray(lab_buf)
 
     def learn(self, env, dataset, logger=None, eval_episodes=5, eval_fn=None, save_fn=None):
-        self._fit(dataset, self.updates_per_iter, logger, 0)          # π₀ = BC
-        for it in range(1, self.n_iters + 1):
-            beta = self.beta0 * self.beta_decay ** (it - 1)
-            o, a = self._collect(env, beta)
-            dataset.add(o, a)
-            self._fit(dataset, self.updates_per_iter, logger, it)
+        def evaluate(it, beta):
             if eval_fn is not None or eval_episodes > 0:
                 if eval_fn is not None:
                     md, summ = eval_fn(self.agent)
@@ -106,3 +101,12 @@ class DAgger:
                     logger.log_eval(it, md, f"[iter {it} β={beta:.2f}] " + summ, eval_episodes)
                 if save_fn is not None:
                     save_fn(self.agent, md)
+
+        self._fit(dataset, self.updates_per_iter, logger, 0)          # π₀ = BC
+        evaluate(0, 1.0)                                              # π₀ 도 평가·저장 (반복 0)
+        for it in range(1, self.n_iters + 1):
+            beta = self.beta0 * self.beta_decay ** (it - 1)
+            o, a = self._collect(env, beta)
+            dataset.add(o, a)
+            self._fit(dataset, self.updates_per_iter, logger, it)
+            evaluate(it, beta)

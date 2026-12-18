@@ -271,7 +271,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--set", action="append", default=[], help="하이퍼파라미터 덮어쓰기 key=value")
     ap.add_argument("--env-set", action="append", default=[],
-                    help="환경 설정 덮어쓰기 section.key=value  예: reward.collision_penalty=30")
+                    help="환경 설정 덮어쓰기 section.key=value  예: reward.accident_penalty=1000 (section: sim, traffic, action, observation, reward)")
     ap.add_argument("--name", default=None)
     ap.add_argument("--group", default=None)
     ap.add_argument("--out", default="results_kcity")
@@ -294,9 +294,14 @@ def main():
         assert k in hp, f"{algo} 에 없는 하이퍼파라미터: {k}"
         hp[k] = parse_value(v)
     env_over = {}
+    from env import kcity_config as KC
+    sections = {"sim": KC.SIMULATION, "traffic": KC.TRAFFIC, "action": KC.ACTION,
+                "observation": KC.OBSERVATION, "reward": KC.REWARD}
     for kv in args.env_set:
         k, v = kv.split("=", 1)
         sec, key = k.split(".", 1)
+        assert sec in sections, f"--env-set 의 section 은 {list(sections)} 중 하나: {sec}"
+        assert key in sections[sec], f"env/kcity_config.py 에 없는 설정: {sec}.{key}"
         env_over.setdefault(sec, {})[key] = parse_value(v)
 
     if algo in REWARD_OVERRIDES:   # 위 블록의 보상 계수 (명령줄 --env-set reward.* 가 있으면 그쪽이 우선)
@@ -382,8 +387,10 @@ def main():
 
     agent.save(os.path.join(run_dir, "final.pt"))
     # 최종 평가: best.pt 로, 학습 중에 보지 않은 사례 100개
-    if os.path.exists(saver.path):
+    if saver.best is not None:          # 이번 학습에서 저장한 best.pt (같은 이름의 예전 실험 파일을 쓰지 않도록)
         agent.load(saver.path)
+    else:
+        print("[알림] 학습 중 평가가 한 번도 없어 best.pt 가 없음 → 마지막 모델로 최종 평가")
     m = evaluate_kcity(agent, env, n_cases=COMMON["final_eval_cases"], first_case=1000)
     m["train_minutes"] = (time.time() - t0) / 60
     print("[최종 평가 best.pt]", eval_summary(m))

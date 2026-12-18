@@ -94,6 +94,23 @@ Unified Reward에서 설계한 도로에 필요한 항목만 사용 (나머지 �
 
 ## 4. 코드
 
+**설치**
+
+Python 3.10 이상에서 다음 명령으로 설치함. SUMO 1.28(`sumo`, `sumo-gui`, `netedit`)도 함께 설치되므로 따로 설치하지 않아도 됨.
+
+```bash
+conda create -n urp python=3.10 -y
+conda activate urp
+pip install -r requirements.txt
+sumo --version          # "Eclipse SUMO sumo 1.28.0" 이 나오면 완료
+```
+
+다른 버전이 나오면 컴퓨터에 예전 SUMO가 설치되어 있고 `SUMO_HOME`이 그쪽을 가리키는 경우임. 이 환경에서만 새 SUMO를 쓰도록 설정한 뒤 `conda activate urp`를 다시 실행함.
+
+```bash
+conda env config vars set SUMO_HOME=$(python -c "import sumo, os; print(os.path.dirname(sumo.__file__))") PYTHONPATH=
+```
+
 ### 4.1 전체 코드 구조
 
 ```text
@@ -126,6 +143,7 @@ URP_winter2027/
 │
 ├── check_kcity_env.py          # 도로 환경 확인 (경로 연결, 교차로 종류, 전문가 주행, Observation 범위)
 ├── play_kcity.py               # sumo-gui로 주행 화면 보기 (전문가 또는 학습한 모델)
+├── render_kcity.py             # 주행 영상을 mp4로 저장 (화면 없이)
 ├── collect_kcity_data.py       # 모방학습·오프라인 RL 데이터셋 수집
 ├── train_kcity.py              # 모든 알고리즘의 학습과 평가
 │
@@ -540,7 +558,7 @@ WANDB_ENTITY=<팀 이름> python train_kcity.py --algo ppo --seed 0 --wandb onli
 
 </details>
 
-#### BC, DAgger (45 ~ 47줄)
+#### BC, DAgger (45 ~ 48줄)
 
 ```python
 IL_LR = 3e-4                 # 학습률. 크면 빨리 배우지만 요동, 작으면 느림 (예: 1e-4, 3e-4, 1e-3)
@@ -582,7 +600,7 @@ PPO_ENTROPY = 0.0            # 엔트로피 보너스. 크면 오래 탐색
 ```
 
 - 온라인 강화학습의 critic은 MLP를 사용함
-- PPO는 SUMO 8개를 동시에 실행하여 경험을 모음 (`utils/vec_env.py`). CPU 코어가 부족하면 `HPARAMS`의 `n_envs`를 줄임
+- PPO는 SUMO 8개를 동시에 실행하여 경험을 모음 (`utils/vec_env.py`). CPU 코어가 부족하면 `--set n_envs=4`처럼 실행할 때 줄임
 
 #### GRPO (71 ~ 79줄)
 

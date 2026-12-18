@@ -43,7 +43,7 @@ def main():
             obs, r, te, tr, info = env.step(pol.predict(obs, deterministic=True))
             done = te or tr
         s = info["episode_stats"]
-        print(f"사례 {c}: {info['ended_by']}  {s['travel_time']:.1f}s  U4 대기 {s['wait_u4']:.1f}s  "
+        print(f"사례 {c}: {info['ended_by']}  {s['travel_time']:.1f}s  교차로 대기 {s['wait_u4']:.1f}s  "
               f"양보위반 {s['yield_violations']}")
     if os.isatty(0):
         input("엔터를 누르면 창을 닫습니다...")

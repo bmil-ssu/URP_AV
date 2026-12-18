@@ -244,7 +244,7 @@ class KCityEnv(gym.Env):
             self._started = False
         if not self._started:
             traci.start([sumolib.checkBinary("sumo-gui" if GUI else "sumo")] + args
-                        + (["--start", "--window-size", os.environ.get("KCITY_GUI_SIZE", "1600,1000"), "--gui-settings-file",
+                        + (["--start", "--quit-on-end", "--window-size", os.environ.get("KCITY_GUI_SIZE", "1600,1000"), "--gui-settings-file",
                             os.path.join(C.ASSET_DIR, "gui.settings.xml")] if GUI else []))
             self._started = True
         else:
@@ -267,7 +267,12 @@ class KCityEnv(gym.Env):
             traci.simulationStep()
             if traci.simulation.getTime() > case["warmup"] + 60:
                 # 입구가 막혀 ego 가 못 들어옴 → 다른 교통으로 다시. 평가 사례면 그 사례 전용 난수로 (학습 난수를 건드리지 않음)
-                rng = getattr(self, "_case_rng", None) or self.rng
+                if getattr(self, "_case_rng", None) is not None:
+                    rng = self._case_rng
+                elif "case" in options:                     # 사례 dict 를 직접 받은 경우 (GRPO 그룹): 그 사례 시드로
+                    rng = np.random.default_rng([int(case["sumo_seed"]), 11])
+                else:
+                    rng = self.rng
                 return self.reset(options={"case": self.sample_case(rng)})
         if GUI:
             traci.vehicle.setColor(EGO, (230, 30, 30, 255))
@@ -309,6 +314,7 @@ class KCityEnv(gym.Env):
         lc_applied, lc_invalid = False, False
         road = traci.vehicle.getRoadID(EGO)
         lane_idx = traci.vehicle.getLaneIndex(EGO)
+        lc_road = traci.vehicle.getRoadID(EGO)
         if lc != 0:
             target = lane_idx + lc
             if road.startswith(":") or not (0 <= target < self.net.getEdge(road).getLaneNumber()):
@@ -352,9 +358,9 @@ class KCityEnv(gym.Env):
             forced = max(forced, self._entry_brake(self._prev_for_brake, new_road))
 
         if lc != 0 and not lc_invalid and not (collided or arrived):
-            lc_applied = traci.vehicle.getLaneIndex(EGO) != lane_idx \
-                and not traci.vehicle.getRoadID(EGO).startswith(":")
-            lc_invalid = not lc_applied
+            if traci.vehicle.getRoadID(EGO) == lc_road:        # 같은 도로에 있을 때만 차선 번호 비교
+                lc_applied = traci.vehicle.getLaneIndex(EGO) != lane_idx
+                lc_invalid = not lc_applied
         self.stats["yield_violations"] += int(yv)
         self.stats["lane_changes"] += int(lc_applied)
         self.stats["invalid_lc"] += int(lc_invalid)
@@ -370,7 +376,7 @@ class KCityEnv(gym.Env):
                     "speed": None, "gap": None, "lane_change": lc, "lane_change_applied": False,
                     "lane_change_invalid": False, "accel": acc, "time": self.sim["max_time"],
                     "ended_by": "timeout", "episode_stats": {**self.stats, "travel_time": self.sim["max_time"]}}
-            return collided_obs, 0.0, False, True, info
+            return collided_obs, 0.0, True, False, info     # 종료로 처리 (관측이 없으므로 이후 가치를 잇지 않음)
         T = self.dt * self.repeat
         if collided:
             obs, speed, gap = np.zeros(self.obs_dim, np.float32), None, None
@@ -442,7 +448,7 @@ class KCityEnv(gym.Env):
         if node is None or not self.junctions[node]["yield"] or new[1:].rsplit("_", 1)[0] != node:
             return False
         g = self.rw["yield_gap"]
-        return any(d <= 0.0 or d / max(v, 0.1) < g for d, v, *_ in self._foe_list)
+        return any(d <= 0.0 or (v >= 0.5 and d / v < g) for d, v, *_ in self._foe_list)   # 서 있는 상대는 제외
 
     @staticmethod
     def _box(vid):
@@ -613,7 +619,7 @@ class KCityEnv(gym.Env):
                     self._lead_gap, self._lead_speed = L[1], lead_v
                 F = traci.vehicle.getFollower(EGO, W)
                 if F and F[0]:
-                    fol_d, fol_v = F[1], traci.vehicle.getSpeed(F[0])
+                    fol_d, fol_v = F[1] + traci.vehicle.getMinGap(F[0]), traci.vehicle.getSpeed(F[0])   # 범퍼 간 간격
                 self._fol_gap, self._fol_speed = fol_d, fol_v
             lane_id = traci.vehicle.getLaneID(EGO) if off == 0 else f"{road}_{j}"
             for vid in traci.lane.getLastStepVehicleIDs(lane_id):
@@ -778,7 +784,7 @@ class KCityEnv(gym.Env):
                         continue
                     r = self._route_of(vid)
                     try:
-                        i = traci.vehicle.getRouteIndex(vid) if kind else r.index(e)
+                        i = traci.vehicle.getRouteIndex(vid)     # 경로에서 지금 지나는 위치 (경로가 같은 도로를 여러 번 지남)
                         k = r.index(ap["from"], i)
                     except ValueError:
                         continue

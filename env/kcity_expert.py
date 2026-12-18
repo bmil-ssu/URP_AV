@@ -284,6 +284,8 @@ class RuleExpert:
 
     def __call__(self, obs, env):
         env = getattr(env, "unwrapped", env)
+        if env.stats.get("n_dec", 0) == 0:          # 새 에피소드 첫 스텝: 이전 에피소드의 대기 시간 초기화
+            self.waited = 0.0
         dt = env.dt * env.repeat
         v = traci.vehicle.getSpeed(EGO)
         L = traci.vehicle.getLeader(EGO, 100.0)
