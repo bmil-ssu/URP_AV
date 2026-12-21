@@ -542,11 +542,26 @@ W&B를 쓰지 않으려면 `--wandb off`로 둠. CSV와 TensorBoard 기록은 W&
 
 **3. 팀원 기록을 한 곳에 모으기**
 
-W&B에서 팀(Team)을 만들어 팀원을 초대하고, 실행할 때 팀 이름을 붙임.
+팀마다 W&B 팀(Team)을 하나씩 만들어 기록을 모음.
+
+| 팀 | W&B 팀 이름 |
+|---|---|
+| 1팀 | `urp-kcity-team1` |
+| 2팀 | `urp-kcity-team2` |
+| 3팀 | `urp-kcity-team3` |
+
+- 팀 대표 1명이 [wandb.ai/create-team](https://wandb.ai/create-team)에서 위 이름으로 팀을 만듦
+- Team settings → Members → Invite members에서 팀원 전원을 Member로 초대함. 공지된 운영 계정은 Admin으로 초대함
+- 초대는 W&B에 가입한 이메일로만 됨. 초대받은 사람은 메일의 링크를 눌러 수락함
+- 무료 계정은 팀 인원이 5명까지임
+
+실행할 때 자기 팀 이름을 붙임.
 
 ```bash
-WANDB_ENTITY=<팀 이름> python train_kcity.py --algo ppo --seed 0 --wandb online
+WANDB_ENTITY=urp-kcity-team1 python train_kcity.py --algo ppo --seed 0 --wandb online
 ```
+
+기록은 `https://wandb.ai/<팀 이름>/urp-kcity`에서 봄. 이 페이지는 첫 실험을 올린 뒤에 생김.
 
 **4. 화면에서 보는 것**
 
