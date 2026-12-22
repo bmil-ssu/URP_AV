@@ -72,10 +72,10 @@ Unified Reward에서 설계한 도로에 필요한 항목만 사용 (나머지 �
 
 <table>
   <tr><th>주차</th><th>주제</th><th>인원</th><th>알고리즘</th><th>담당</th></tr>
-  <tr><td rowspan="2">2주차</td><td>모방학습</td><td>2명</td><td>BC, DAgger</td><td>팀1 절반</td></tr>
-  <tr><td>생성형 정책</td><td>2명</td><td>Flow matching</td><td>팀1 절반</td></tr>
-  <tr><td>3주차</td><td>온라인 강화학습</td><td>3명</td><td>DDPG, PPO, GRPO</td><td>팀2</td></tr>
-  <tr><td>4주차</td><td>오프라인 강화학습</td><td>2명</td><td>IQL, DDPG+BC</td><td>팀3</td></tr>
+  <tr><td rowspan="2">2주차</td><td>모방학습</td><td>2명</td><td>BC, <a href="https://arxiv.org/abs/1011.0686">DAgger</a></td><td>팀1 절반</td></tr>
+  <tr><td>생성형 정책</td><td>2명</td><td><a href="https://arxiv.org/abs/2210.02747">Flow matching</a></td><td>팀1 절반</td></tr>
+  <tr><td>3주차</td><td>온라인 강화학습</td><td>3명</td><td><a href="https://arxiv.org/abs/1509.02971">DDPG</a>, <a href="https://arxiv.org/abs/1707.06347">PPO</a>, <a href="https://arxiv.org/abs/2402.03300">GRPO</a></td><td>팀2</td></tr>
+  <tr><td>4주차</td><td>오프라인 강화학습</td><td>2명</td><td><a href="https://arxiv.org/abs/2110.06169">IQL</a>, <a href="https://arxiv.org/abs/2106.06860">TD3+BC</a></td><td>팀3</td></tr>
 </table>
 
 ---
